@@ -15,7 +15,7 @@ class Dashboard extends CI_Controller {
     }
 
     // Fitur Index Dashboard
-        function index() {
+    function index() {
         // Hitung jumlah artikel
         $data['jumlah_artikel'] = $this->m_data->get_data('artikel')->num_rows();
 
@@ -388,8 +388,7 @@ class Dashboard extends CI_Controller {
     }
 
     // Fitur mengelola halaman
-    public function pages()
-    {
+    public function pages(){
         $data['halaman'] = $this->m_data->get_data('halaman')->result();
 
         $this->load->view('dashboard/v_header');
@@ -437,6 +436,34 @@ class Dashboard extends CI_Controller {
         $this->load->view('dashboard/v_header');
         $this->load->view('dashboard/v_pages_edit',$data);
         $this->load->view('dashboard/v_footer');
+    }
+
+    // Fitur update halaman
+    public function pages_update() {
+        // Validasi input
+        $this->form_validation->set_rules('judul', 'Judul', 'required');
+        $this->form_validation->set_rules('konten', 'Konten', 'required');
+
+        if ($this->form_validation->run() !== false) {
+            $id     = $this->input->post('id');
+            $judul  = $this->input->post('judul');
+            $slug   = strtolower(url_title($judul));
+            $konten = $this->input->post('konten');
+
+            $where = array('halaman_id' => $id);
+            $data  = array(
+                'halaman_judul'  => $judul,
+                'halaman_slug'   => $slug,
+                'halaman_konten' => $konten
+            );
+
+            $this->m_data->update_data('halaman', $data, $where);
+            redirect(base_url('dashboard/pages'));
+        } else {
+            // Bisa arahkan ulang ke form edit jika validasi gagal
+            $id = $this->input->post('id');
+            $this->pages_edit($id);
+        }
     }
 
     // fitur hapus halaman
@@ -884,7 +911,7 @@ class Dashboard extends CI_Controller {
         );
 
         $data['layanan'] = $this->m_data->edit_data('layanan', $where)->result();
-        $data['kategori'] = $this->m_data->get_data('kategori')->result();
+        $data['kategori_layanan'] = $this->m_data->get_data('kategori_layanan')->result();
 
         $this->load->view('dashboard/v_header');
         $this->load->view('dashboard/v_layanan_edit', $data);
@@ -974,6 +1001,348 @@ class Dashboard extends CI_Controller {
 
         $this->m_data->delete_data('layanan', $where);
         redirect(base_url() . 'dashboard/layanan');
+    }
+
+    // Portfolio
+    public function kategori_portfolio(){
+        $data['kategori'] = $this->m_data->get_data('kategori_portfolio')->result();
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_kategori_portfolio', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // Fitur tambah kategori portfolio
+    public function kategori_portfolio_tambah() {
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_kategori_portfolio_tambah');
+        $this->load->view('dashboard/v_footer');
+    }
+
+    public function kategori_portfolio_tambah_aksi(){
+        $this->form_validation->set_rules('kategori', 'Kategori', 'required');
+
+        if ($this->form_validation->run() != false) {
+            $kategori = $this->input->post('kategori');
+
+            $data = [
+                'kategori_portfolio_nama' => $kategori,
+                'kategori_portfolio_slug' => strtolower(url_title($kategori))
+            ];
+
+            $this->m_data->insert_data('kategori_portfolio', $data);
+
+            redirect(base_url('dashboard/kategori_portfolio'));
+        } else {
+            $this->load->view('dashboard/v_header');
+            $this->load->view('dashboard/v_kategori_portfolio_tambah');
+            $this->load->view('dashboard/v_footer');
+        }
+    }
+
+    // Fitur edit kategori portfolio
+    public function kategori_portfolio_edit($id) {
+        $where = ['kategori_portfolio_id' => $id];
+        $data['kategori'] = $this->m_data->edit_data('kategori_portfolio', $where)->result();
+
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_kategori_portfolio_edit', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // Fitur update kategori portfolio
+    public function kategori_portfolio_update(){
+        $this->form_validation->set_rules('kategori', 'Kategori', 'required');
+
+        if ($this->form_validation->run() != false) {
+            $id       = $this->input->post('id');
+            $kategori = $this->input->post('kategori');
+
+            $where = ['kategori_portfolio_id' => $id];
+            $data  = [
+                'kategori_portfolio_nama' => $kategori,
+                'kategori_portfolio_slug' => strtolower(url_title($kategori))
+            ];
+
+            $this->m_data->update_data('kategori_portfolio', $data, $where);
+
+            redirect(base_url('dashboard/kategori_portfolio'));
+        } else {
+            $id    = $this->input->post('id');
+            $where = ['kategori_portfolio_id' => $id];
+            $data['kategori'] = $this->m_data->edit_data('kategori_portfolio', $where)->result();
+
+            $this->load->view('dashboard/v_header');
+            $this->load->view('dashboard/v_kategori_portfolio_edit', $data);
+            $this->load->view('dashboard/v_footer');
+        }
+    }
+
+    // Fitur hapus kategori portfolio
+    public function kategori_portfolio_hapus($id) {
+        $where = ['kategori_portfolio_id' => $id];
+        $this->m_data->delete_data('kategori_portfolio', $where);
+        redirect(base_url('dashboard/kategori_portfolio'));
+    }
+
+    // Fitur mengelola portfolio
+    public function portfolio() {
+        $data['portfolio'] = $this->db->query("
+            SELECT * FROM portfolio 
+            JOIN kategori_portfolio ON portfolio_kategori = kategori_portfolio_id 
+            JOIN pengguna ON portfolio_author = pengguna_id 
+            ORDER BY portfolio_id DESC
+        ")->result();
+
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_portfolio', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // Fitur tambah portfolio
+    public function portfolio_tambah() {
+        $data['kategori_portfolio'] = $this->m_data->get_data('kategori_portfolio')->result();
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_portfolio_tambah', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // aksi tambah portfolio
+    public function portfolio_aksi() {
+        // Validasi input wajib
+        $this->form_validation->set_rules('judul', 'Judul', 'required|is_unique[portfolio.portfolio_judul]');
+        $this->form_validation->set_rules('konten', 'Konten', 'required');
+        $this->form_validation->set_rules('kategori_portfolio', 'Kategori Portfolio', 'required');
+
+        // Validasi upload gambar
+        if (empty($_FILES['sampul']['name'])) {
+            $this->form_validation->set_rules('sampul', 'Gambar Sampul', 'required');
+        }
+
+        if ($this->form_validation->run() != false) {
+            $config['upload_path'] = './gambar/portfolio/';
+            $config['allowed_types'] = 'gif|jpg|png|jpeg|webp';
+
+            $this->load->library('upload', $config);
+
+            if ($this->upload->do_upload('sampul')) {
+                $gambar = $this->upload->data();
+                $tanggal = date('Y-m-d H:i:s');
+                $judul = $this->input->post('judul');
+                $slug = strtolower(url_title($judul));
+                $konten = $this->input->post('konten'); // ambil konten dari textarea
+                $sampul = $gambar['file_name'];
+                $author = $this->session->userdata('id');
+                $kategori = $this->input->post('kategori_portfolio');
+                $status = $this->input->post('status');
+
+                $data = array(
+                    'portfolio_tanggal' => $tanggal,
+                    'portfolio_judul' => $judul,
+                    'portfolio_slug' => $slug,
+                    'portfolio_deskripsi' => $konten,
+                    'portfolio_gambar' => $sampul,
+                    'portfolio_author' => $author,
+                    'portfolio_kategori' => $kategori,
+                    'portfolio_status' => $status
+                );
+
+                $this->m_data->insert_data('portfolio', $data);
+                redirect(base_url() . 'dashboard/portfolio');
+            } else {
+                $data['gambar_error'] = $this->upload->display_errors();
+                $data['kategori'] = $this->m_data->get_data('kategori')->result();
+                $this->load->view('dashboard/v_header');
+                $this->load->view('dashboard/v_portfolio_tambah', $data);
+                $this->load->view('dashboard/v_footer');
+            }
+        } else {
+            $data['kategori'] = $this->m_data->get_data('kategori')->result();
+            $this->load->view('dashboard/v_header');
+            $this->load->view('dashboard/v_portfolio_tambah', $data);
+            $this->load->view('dashboard/v_footer');
+        }
+    }
+
+    // fitur edit Portfolio
+    public function portfolio_edit($id) {
+        $where = array('portfolio_id' => $id);
+
+        $data['portfolio'] = $this->m_data->edit_data('portfolio', $where)->result();
+        $data['kategori_portfolio'] = $this->m_data->get_data('kategori_portfolio')->result();
+
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_portfolio_edit', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // aksi update Portfolio
+    public function portfolio_update() {
+        // Validasi input
+        $this->form_validation->set_rules('judul', 'Judul', 'required');
+        $this->form_validation->set_rules('konten', 'Konten', 'required');
+        $this->form_validation->set_rules('kategori', 'Kategori', 'required');
+
+        if ($this->form_validation->run() != false) {
+            $id = $this->input->post('id');
+            $judul = $this->input->post('judul');
+            $slug = strtolower(url_title($judul));
+            $konten = $this->input->post('konten');
+            $kategori = $this->input->post('kategori');
+            $status = $this->input->post('status');
+
+            $where = ['portfolio_id' => $id];
+
+            // Data tanpa gambar
+            $data = [
+                'portfolio_judul' => $judul,
+                'portfolio_slug' => $slug,
+                'portfolio_deskripsi' => $konten,
+                'portfolio_kategori' => $kategori,
+                'portfolio_status' => $status
+            ];
+
+            // Update data portfolio
+            $this->m_data->update_data('portfolio', $data, $where);
+
+            // Jika upload gambar baru
+            if (!empty($_FILES['sampul']['name'])) {
+                $config['upload_path'] = './gambar/portfolio/';
+                $config['allowed_types'] = 'gif|jpg|png|jpeg|webp';
+
+                $this->load->library('upload', $config);
+
+                if ($this->upload->do_upload('sampul')) {
+                    $gambar = $this->upload->data();
+
+                    $data_gambar = [
+                        'portfolio_gambar' => $gambar['file_name']
+                    ];
+
+                    $this->m_data->update_data('portfolio', $data_gambar, $where);
+                    redirect(base_url('dashboard/portfolio'));
+                } else {
+                    // Jika upload gagal
+                    $data['gambar_error'] = $this->upload->display_errors();
+                    $data['portfolio'] = $this->m_data->edit_data('portfolio', $where)->result();
+                    $data['kategori_portfolio'] = $this->m_data->get_data('kategori_portfolio')->result();
+
+                    $this->load->view('dashboard/v_header');
+                    $this->load->view('dashboard/v_portfolio_edit', $data);
+                    $this->load->view('dashboard/v_footer');
+                }
+            } else {
+                redirect(base_url('dashboard/portfolio'));
+            }
+        } else {
+            // Jika validasi gagal
+            $id = $this->input->post('id');
+            $where = ['portfolio_id' => $id];
+
+            $data['portfolio'] = $this->m_data->edit_data('portfolio', $where)->result();
+            $data['kategori_portfolio'] = $this->m_data->get_data('kategori_portfolio')->result();
+
+            $this->load->view('dashboard/v_header');
+            $this->load->view('dashboard/v_portfolio_edit', $data);
+            $this->load->view('dashboard/v_footer');
+        }
+    }
+
+    // Fitur hapus Portfolio
+    public function portfolio_hapus($id){
+        $where = array(
+            'portfolio_id' => $id
+        );
+
+        $this->m_data->delete_data('portfolio', $where);
+        redirect(base_url() . 'dashboard/portfolio');
+    }
+
+    // === TAMPIL TESTIMONIAL ===
+    function testimonial() {
+        $data['testimonial'] = $this->m_data->get_data('testimonials')->result();
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_testimonial', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // === TAMBAH TESTIMONIAL ===
+    function testimonial_tambah() {
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_testimonial_tambah');
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // === SIMPAN TESTIMONIAL ===
+    function testimonial_simpan() {
+        $config['upload_path'] = './gambar/testimoni/';
+        $config['allowed_types'] = 'jpg|jpeg|png';
+        $config['max_size'] = 2048;
+
+        $this->load->library('upload', $config);
+        $gambar = '';
+        if ($this->upload->do_upload('gambar')) {
+            $gambar = $this->upload->data('file_name');
+        }
+
+        $data = [
+            'nama' => $this->input->post('nama'),
+            'deskripsi' => $this->input->post('deskripsi'),
+            'gambar' => $gambar,
+            'rating' => $this->input->post('rating')
+        ];
+
+        $this->m_data->insert_data('testimonials', $data);
+        redirect('dashboard/testimonial');
+    }
+
+    // === FORM EDIT TESTIMONIAL ===
+    function testimonial_edit($id) {
+        $where = ['id' => $id];
+        $data['t'] = $this->m_data->edit_data('testimonials', $where)->row();
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_testimonial_edit', $data);
+        $this->load->view('dashboard/v_footer');
+    }
+
+    // === UPDATE TESTIMONIAL ===
+    function testimonial_update() {
+        $id = $this->input->post('id');
+        $where = ['id' => $id];
+
+        $data = [
+            'nama' => $this->input->post('nama'),
+            'deskripsi' => $this->input->post('deskripsi'),
+            'rating' => $this->input->post('rating')
+        ];
+
+        if (!empty($_FILES['gambar']['name'])) {
+            $config['upload_path'] = './gambar/testimoni/';
+            $config['allowed_types'] = 'jpg|jpeg|png';
+            $config['max_size'] = 2048;
+            $this->load->library('upload', $config);
+
+            if ($this->upload->do_upload('gambar')) {
+                $data['gambar'] = $this->upload->data('file_name');
+            }
+        }
+
+        $this->m_data->update_data('testimonials', $data, $where);
+        redirect('dashboard/testimonial');
+    }
+
+    // === HAPUS TESTIMONIAL ===
+    function testimonial_hapus($id) {
+        $where = ['id' => $id];
+        $this->m_data->delete_data('testimonials', $where);
+        redirect('dashboard/testimonial');
+    }
+
+    // Menampilkan halaman kontak
+    public function kontak(){
+        $data['kontak'] = $this->m_data->get_data('kontak')->result();
+        $this->load->view('dashboard/v_header');
+        $this->load->view('dashboard/v_kontak', $data);
+        $this->load->view('dashboard/v_footer');
     }
 }
 ?>

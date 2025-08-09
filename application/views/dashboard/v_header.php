@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Vola Dev</title>
+
+    <link rel="icon" type="image/png" href="<?php echo base_url(); ?>assets_frontend/img/logo_blessen.png">
+    <title>Blessen CMS</title>
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <!-- Font Awesome -->
@@ -42,7 +44,7 @@
         <ul class="navbar-nav ml-auto">
             <li class="nav-item dropdown user-menu">
             <a class="nav-link" data-toggle="dropdown" href="#">
-                <img src="<?php echo base_url(); ?>assets/dist/img/avatar2.png" class="user-image" alt="User Image">
+                <img src="<?php echo base_url(); ?>assets_frontend\img\logo_blessen.png" class="user-image" alt="User Image">
                 Hak Akses : <b><?php echo $this->session->userdata('level') ?></b>
             </a>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
@@ -64,8 +66,8 @@
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
         <a href="#" class="brand-link">
-            <img src="<?php echo base_url(); ?>assets/dist/img/AdminLTELogo.png" alt="website CMS" class="brand-image img-circle elevation-3" style="opacity: .8">
-            <span class="brand-text font-weight-light">WEBSITE CMS</span>
+            <img src="<?php echo base_url(); ?>assets_frontend/img/logo_blessen.png" alt="Vola" class="brand-image img-circle elevation-3" style="opacity: .8">
+            <span class="brand-text font-weight-light">Blessen CMS</span>
         </a>
 
         <!-- Sidebar -->
@@ -100,7 +102,7 @@
                 <!-- Menu Kategori -->
                 <li class="nav-item">
                     <a href="<?php echo base_url().'dashboard/kategori' ?>" class="nav-link">
-                        <i class="nav-icon fas fa-th"></i> <p>KATEGORI</p> 
+                        <i class="nav-icon fas fa-th"></i> <p>KATEGORI ARTIKEL</p> 
                     </a>
                 </li>
                 <?php } ?>
@@ -128,18 +130,53 @@
                 </li>
 
                 <?php if ($this->session->userdata('level') == "admin") { ?>
+                <!-- Menu Kategori -->
+                <li class="nav-item">
+                    <a href="<?php echo base_url().'dashboard/kategori_portfolio' ?>" class="nav-link">
+                        <i class="nav-icon fas fa-th"></i> <p>KATEGORI PORTFOLIO</p> 
+                    </a>
+                </li>
+                <?php } ?>
+
+                <li class="nav-item">
+                    <a href="<?php echo base_url().'dashboard/portfolio' ?>" class="nav-link">
+                        <i class="nav-icon fas fa-folder-open"></i> <p>PORTFOLIO</p> 
+                    </a>
+                </li>
+
+                <?php if ($this->session->userdata('level') == "admin") { ?>
+                <!-- Menu Kategori -->
+                <li class="nav-item">
+                    <a href="<?php echo base_url().'dashboard/testimonial' ?>" class="nav-link">
+                        <i class="nav-icon fas fa-th"></i> <p>TESTIMONIAL</p> 
+                    </a>
+                </li>
+                <?php } ?>
+
+                <?php if ($this->session->userdata('level') == "admin") { ?>
+                <!-- Menu Kategori -->
+                <li class="nav-item">
+                    <a href="<?php echo base_url().'dashboard/kontak' ?>" class="nav-link">
+                        <i class="nav-icon fas fa-th"></i> <p>KONTAK</p> 
+                    </a>
+                </li>
+                <?php } ?>
+
+                <?php if ($this->session->userdata('level') == "admin") { ?>
                 <!-- Menu Pages -->
                 <li class="nav-item">
                 <a href="<?php echo base_url().'dashboard/pages' ?>" class="nav-link">
                     <i class="nav-icon fas fa-copy"></i> <p>PAGES</p>
                 </a>
                 </li>
+
                 <!-- Menu Pengguna -->
                 <li class="nav-item">
                     <a href="<?php echo base_url().'dashboard/pengguna' ?>" class="nav-link">
                         <i class="nav-icon fas fa-users"></i> <p>PENGGUNA</p>
                     </a>
                 </li>
+
                 <!-- Menu Pengaturan Website -->
                 <li class="nav-item">
                     <a href="<?php echo base_url().'dashboard/pengaturan' ?>" class="nav-link">
